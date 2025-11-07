@@ -239,11 +239,23 @@ export default function NavBar() {
   };
 
   return (
-    <AppBar position="static">
+    <AppBar 
+      position="static"
+      sx={{
+        bgcolor: 'rgba(128, 128, 128, 0.3)', // Transparent grey
+        backdropFilter: 'blur(10px)',
+        color: 'white', // White text
+      }}
+    >
       <Toolbar>
         <Typography 
           variant="h6" 
-          sx={{ flexGrow: 1, cursor: 'pointer' }} 
+          sx={{ 
+            flexGrow: 1, 
+            cursor: 'pointer',
+            color: 'white', // White text
+            fontWeight: 'bold'
+          }} 
           onClick={() => navigate('/home')}
         >
           Group Book Reading
@@ -258,7 +270,7 @@ export default function NavBar() {
               aria-label="notifications"
             >
               <Badge badgeContent={notifications.length} color="error">
-                <NotificationsIcon />
+                <NotificationsIcon sx={{ color: 'white' }} />
               </Badge>
             </IconButton>
 
@@ -269,6 +281,8 @@ export default function NavBar() {
               onClose={handleNotificationClose}
               PaperProps={{
                 sx: {
+                  bgcolor: 'rgba(128, 128, 128, 0.9)', // Darker grey for dropdown
+                  color: 'white', // White text in dropdown
                   maxWidth: 400,
                   maxHeight: 500,
                   mt: 1
@@ -278,17 +292,19 @@ export default function NavBar() {
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             >
               <Box sx={{ px: 2, py: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+                <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'white' }}>
                   📬 Notifications
                 </Typography>
               </Box>
-              <Divider />
+              <Divider sx={{ bgcolor: 'rgba(255,255,255,0.3)' }} />
               
               {notifications.length === 0 ? (
-                <MenuItem disabled>
+                <MenuItem disabled sx={{ color: 'rgba(255,255,255,0.7)' }}>
                   <ListItemText 
                     primary="No notifications"
                     secondary="You're all caught up! 🎉"
+                    primaryTypographyProps={{ sx: { color: 'rgba(255,255,255,0.7)' } }}
+                    secondaryTypographyProps={{ sx: { color: 'rgba(255,255,255,0.5)' } }}
                   />
                 </MenuItem>
               ) : (
@@ -300,7 +316,7 @@ export default function NavBar() {
                         whiteSpace: 'normal',
                         py: 1.5,
                         '&:hover': {
-                          backgroundColor: 'action.hover'
+                          backgroundColor: 'rgba(255,255,255,0.1)'
                         }
                       }}
                     >
@@ -309,28 +325,89 @@ export default function NavBar() {
                         sx={{ 
                           width: '100%',
                           '& .MuiAlert-message': {
-                            width: '100%'
-                          }
+                            width: '100%',
+                            color: 'white',
+                          },
+                          '& .MuiAlert-action': {
+                            color: 'white',
+                          },
+                          // Black background for better visibility
+                          bgcolor: notification.severity === 'error' ? 'rgba(0, 0, 0, 0.8)' : 
+                                   notification.severity === 'warning' ? 'rgba(0, 0, 0, 0.8)' : 
+                                   notification.severity === 'info' ? 'rgba(0, 0, 0, 0.8)' : 
+                                   'rgba(0, 0, 0, 0.8)',
+                          // Enhanced text colors for better contrast
+                          color: notification.severity === 'error' ? '#f44336' : 
+                                 notification.severity === 'warning' ? '#ff9800' : 
+                                 notification.severity === 'info' ? '#2196f3' : 
+                                 '#4caf50',
+                          // Enhanced icon color
+                          '& .MuiAlert-icon': {
+                            color: notification.severity === 'error' ? '#f44336' : 
+                                   notification.severity === 'warning' ? '#ff9800' : 
+                                   notification.severity === 'info' ? '#2196f3' : 
+                                   '#4caf50',
+                          },
                         }}
                       >
                         {notification.message}
                       </Alert>
                     </MenuItem>
-                    {index < notifications.length - 1 && <Divider />}
+                    {index < notifications.length - 1 && <Divider sx={{ bgcolor: 'rgba(255,255,255,0.1)' }} />}
                   </React.Fragment>
                 ))
               )}
             </Menu>
 
-            <Typography variant="body1" sx={{ display: 'inline', mr: 2, color: 'white' }}>
+            <Typography 
+              variant="body1" 
+              sx={{ 
+                display: 'inline', 
+                mr: 2, 
+                color: 'white' // White text
+              }}
+            >
               Welcome, {user.username}!
             </Typography>
-            <Button color="inherit" onClick={handleLogout}>Logout</Button>
+            <Button 
+              color="inherit" 
+              onClick={handleLogout}
+              sx={{
+                color: 'white', // White text
+                '&:hover': {
+                  backgroundColor: 'rgba(255,255,255,0.1)',
+                }
+              }}
+            >
+              Logout
+            </Button>
           </Box>
         ) : (
           <>
-            <Button color="inherit" href="/register">Sign Up</Button>
-            <Button color="inherit" href="/login">Login</Button>
+            <Button 
+              color="inherit" 
+              href="/register"
+              sx={{
+                color: 'white', // White text
+                '&:hover': {
+                  backgroundColor: 'rgba(255,255,255,0.1)',
+                }
+              }}
+            >
+              Sign Up
+            </Button>
+            <Button 
+              color="inherit" 
+              href="/login"
+              sx={{
+                color: 'white', // White text
+                '&:hover': {
+                  backgroundColor: 'rgba(255,255,255,0.1)',
+                }
+              }}
+            >
+              Login
+            </Button>
           </>
         )}
       </Toolbar>

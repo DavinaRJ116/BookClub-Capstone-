@@ -11,6 +11,7 @@ import {
   ListItemText,
   Divider,
   Avatar,
+  CssBaseline,
 } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -98,139 +99,324 @@ export default function DiscussionForum() {
 
   return (
     <>
-      <NavBar />
-      <Box sx={{ p: 3 }}>
-        <Typography variant="h5" gutterBottom>
-          Group Discussion
-        </Typography>
-
-        {/* New Post Form */}
-        <Paper sx={{ p: 2, mb: 3 }}>
-          <TextField
-            fullWidth
-            multiline
-            rows={3}
-            placeholder="Share your thoughts on the book..."
-            value={newPost}
-            onChange={(e) => setNewPost(e.target.value)}
-          />
-          <Button
-            variant="contained"
-            sx={{ mt: 1 }}
-            onClick={handleCreatePost}
+      <CssBaseline />
+      <Box
+        sx={{
+          backgroundImage: 'url(/homepage.jpeg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <NavBar />
+        <Box sx={{ p: 3, flex: 1 }}>
+          <Typography 
+            variant="h5" 
+            gutterBottom
+            sx={{ 
+              color: 'white',
+              fontWeight: 'bold',
+              mb: 3
+            }}
           >
-            Post
-          </Button>
-        </Paper>
+            Group Discussion
+          </Typography>
 
-        {/* Posts List */}
-        <List>
-          {posts.map((post) => (
-            <React.Fragment key={post.id}>
-              <Paper sx={{ p: 2, mb: 2 }}>
-                <ListItem alignItems="flex-start" sx={{ p: 0 }}>
-                  <Avatar sx={{ bgcolor: 'primary.main', mr: 2 }}>
-                    {post.author_name[0].toUpperCase()}
-                  </Avatar>
-                  <ListItemText
-                    primary={
-                      <Typography variant="subtitle1">
-                        {post.author_name}
-                        <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 1 }}>
-                          {new Date(post.created_at).toLocaleDateString()}
-                        </Typography>
-                      </Typography>
-                    }
-                    secondary={
-                      <Typography component="span" variant="body2" sx={{ display: 'block', mt: 1 }}>
-                        {post.content}
-                      </Typography>
-                    }
-                  />
-                </ListItem>
+          {/* New Post Form */}
+          <Paper 
+            sx={{ 
+              p: 2, 
+              mb: 3,
+              bgcolor: 'rgba(128, 128, 128, 0.3)', // Grey transparent
+              color: 'white', // White text
+              backdropFilter: 'blur(10px)',
+              borderRadius: 2,
+            }}
+          >
+            <TextField
+              fullWidth
+              multiline
+              rows={3}
+              placeholder="Share your thoughts on the book..."
+              value={newPost}
+              onChange={(e) => setNewPost(e.target.value)}
+              sx={{
+                '& .MuiInputBase-input': {
+                  color: 'white',
+                },
+                '& .MuiInputLabel-root': {
+                  color: 'rgba(255,255,255,0.7)',
+                },
+                '& .MuiOutlinedInput-root': {
+                  '& fieldset': {
+                    borderColor: 'rgba(255,255,255,0.3)',
+                  },
+                  '&:hover fieldset': {
+                    borderColor: 'white',
+                  },
+                  '&.Mui-focused fieldset': {
+                    borderColor: 'white',
+                  },
+                },
+                '& .MuiInputBase-input.Mui-disabled': {
+                  WebkitTextFillColor: 'rgba(255,255,255,0.5)',
+                },
+                bgcolor: 'rgba(255, 255, 255, 0.1)',
+                borderRadius: 1,
+                mb: 2,
+              }}
+              InputLabelProps={{
+                sx: {
+                  color: 'rgba(255,255,255,0.7)',
+                  '&.Mui-focused': {
+                    color: 'white',
+                  },
+                },
+              }}
+            />
+            <Button
+              variant="contained"
+              sx={{ 
+                backgroundColor: 'white',
+                color: 'black',
+                fontWeight: 'bold',
+                '&:hover': {
+                  backgroundColor: '#f5f5f5',
+                }
+              }}
+              onClick={handleCreatePost}
+            >
+              Post
+            </Button>
+          </Paper>
 
-                {/* Comments/Replies */}
-                {post.comments && post.comments.length > 0 && (
-                  <Box sx={{ ml: 7, mt: 2, borderLeft: '2px solid #e0e0e0', pl: 2 }}>
-                    {post.comments.map((comment) => (
-                      <Box key={comment.id} sx={{ mb: 2 }}>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
-                          {comment.author_name}
-                          <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 1 }}>
-                            {new Date(comment.created_at).toLocaleDateString()}
+          {/* Posts List */}
+          <List>
+            {posts.map((post) => (
+              <React.Fragment key={post.id}>
+                <Paper 
+                  sx={{ 
+                    p: 2, 
+                    mb: 2,
+                    bgcolor: 'rgba(128, 128, 128, 0.3)', // Grey transparent
+                    color: 'white', // White text
+                    backdropFilter: 'blur(10px)',
+                    borderRadius: 2,
+                  }}
+                >
+                  <ListItem alignItems="flex-start" sx={{ p: 0 }}>
+                    <Avatar sx={{ bgcolor: 'primary.main', mr: 2 }}>
+                      {post.author_name[0].toUpperCase()}
+                    </Avatar>
+                    <ListItemText
+                      primary={
+                        <Typography 
+                          variant="subtitle1"
+                          sx={{ 
+                            color: 'white',
+                            fontWeight: 'bold'
+                          }}
+                        >
+                          {post.author_name}
+                          <Typography 
+                            component="span" 
+                            variant="caption" 
+                            color="rgba(255,255,255,0.7)" 
+                            sx={{ ml: 1 }}
+                          >
+                            {new Date(post.created_at).toLocaleDateString()}
                           </Typography>
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {comment.content}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                )}
-
-                {/* Reply Button and Form */}
-                <Box sx={{ ml: 7, mt: 2 }}>
-                  {/* Reactions row */}
-                  <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 1 }}>
-                    {EMOJIS.map((emoji) => {
-                      const count = (post.reactions || []).filter(r => r.emoji === emoji).length;
-                      const userReacted = (post.reactions || []).some(r => r.emoji === emoji && r.user === user?.id);
-                      return (
-                        <Button
-                          key={emoji}
-                          size="small"
-                          variant={userReacted ? 'contained' : 'outlined'}
-                          onClick={() => handleToggleReaction(post.id, emoji)}
+                      }
+                      secondary={
+                        <Typography 
+                          component="span" 
+                          variant="body2" 
+                          sx={{ 
+                            display: 'block', 
+                            mt: 1,
+                            color: 'rgba(255,255,255,0.9)',
+                          }}
                         >
-                          {emoji} {count > 0 ? count : ''}
+                          {post.content}
+                        </Typography>
+                      }
+                    />
+                  </ListItem>
+
+                  {/* Comments/Replies */}
+                  {post.comments && post.comments.length > 0 && (
+                    <Box 
+                      sx={{ 
+                        ml: 7, 
+                        mt: 2, 
+                        borderLeft: '2px solid rgba(255,255,255,0.3)', 
+                        pl: 2 
+                      }}
+                    >
+                      {post.comments.map((comment) => (
+                        <Box key={comment.id} sx={{ mb: 2 }}>
+                          <Typography 
+                            variant="subtitle2" 
+                            sx={{ 
+                              fontWeight: 'bold',
+                              color: 'white',
+                            }}
+                          >
+                            {comment.author_name}
+                            <Typography 
+                              component="span" 
+                              variant="caption" 
+                              color="rgba(255,255,255,0.7)" 
+                              sx={{ ml: 1 }}
+                            >
+                              {new Date(comment.created_at).toLocaleDateString()}
+                            </Typography>
+                          </Typography>
+                          <Typography 
+                            variant="body2" 
+                            color="rgba(255,255,255,0.8)"
+                          >
+                            {comment.content}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+
+                  {/* Reply Button and Form */}
+                  <Box sx={{ ml: 7, mt: 2 }}>
+                    {/* Reactions row */}
+                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 1 }}>
+                      {EMOJIS.map((emoji) => {
+                        const count = (post.reactions || []).filter(r => r.emoji === emoji).length;
+                        const userReacted = (post.reactions || []).some(r => r.emoji === emoji && r.user === user?.id);
+                        return (
+                          <Button
+                            key={emoji}
+                            size="small"
+                            variant={userReacted ? 'contained' : 'outlined'}
+                            onClick={() => handleToggleReaction(post.id, emoji)}
+                            sx={{
+                              borderColor: 'rgba(255,255,255,0.3)',
+                              color: 'white',
+                              '&:hover': {
+                                backgroundColor: 'rgba(255,255,255,0.1)',
+                              },
+                              '&.MuiButton-contained': {
+                                backgroundColor: 'rgba(255,255,255,0.2)',
+                              }
+                            }}
+                          >
+                            {emoji} {count > 0 ? count : ''}
+                          </Button>
+                        );
+                      })}
+                    </Box>
+                    {replyingTo === post.id ? (
+                      <Box>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          multiline
+                          rows={2}
+                          placeholder="Write your reply..."
+                          value={replyContent}
+                          onChange={(e) => setReplyContent(e.target.value)}
+                          sx={{ 
+                            mb: 1,
+                            '& .MuiInputBase-input': {
+                              color: 'white',
+                            },
+                            '& .MuiInputLabel-root': {
+                              color: 'rgba(255,255,255,0.7)',
+                            },
+                            '& .MuiOutlinedInput-root': {
+                              '& fieldset': {
+                                borderColor: 'rgba(255,255,255,0.3)',
+                              },
+                              '&:hover fieldset': {
+                                borderColor: 'white',
+                              },
+                              '&.Mui-focused fieldset': {
+                                borderColor: 'white',
+                              },
+                            },
+                            '& .MuiInputBase-input.Mui-disabled': {
+                              WebkitTextFillColor: 'rgba(255,255,255,0.5)',
+                            },
+                            bgcolor: 'rgba(255, 255, 255, 0.1)',
+                            borderRadius: 1,
+                          }}
+                          InputLabelProps={{
+                            sx: {
+                              color: 'rgba(255,255,255,0.7)',
+                              '&.Mui-focused': {
+                                color: 'white',
+                              },
+                            },
+                          }}
+                        />
+                        <Button
+                          variant="contained"
+                          size="small"
+                          onClick={() => handleReply(post.id)}
+                          sx={{ 
+                            mr: 1,
+                            backgroundColor: 'white',
+                            color: 'black',
+                            fontWeight: 'bold',
+                            '&:hover': {
+                              backgroundColor: '#f5f5f5',
+                            }
+                          }}
+                        >
+                          Reply
                         </Button>
-                      );
-                    })}
-                  </Box>
-                  {replyingTo === post.id ? (
-                    <Box>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        multiline
-                        rows={2}
-                        placeholder="Write your reply..."
-                        value={replyContent}
-                        onChange={(e) => setReplyContent(e.target.value)}
-                        sx={{ mb: 1 }}
-                      />
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          onClick={() => {
+                            setReplyingTo(null);
+                            setReplyContent('');
+                          }}
+                          sx={{
+                            borderColor: 'white',
+                            color: 'white',
+                            fontWeight: 'bold',
+                            '&:hover': {
+                              backgroundColor: 'rgba(255,255,255,0.1)',
+                            }
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                      </Box>
+                    ) : (
                       <Button
-                        variant="contained"
                         size="small"
-                        onClick={() => handleReply(post.id)}
-                        sx={{ mr: 1 }}
+                        onClick={() => setReplyingTo(post.id)}
+                        sx={{
+                          color: 'white',
+                          fontWeight: 'bold',
+                          '&:hover': {
+                            backgroundColor: 'rgba(255,255,255,0.1)',
+                          }
+                        }}
                       >
                         Reply
                       </Button>
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        onClick={() => {
-                          setReplyingTo(null);
-                          setReplyContent('');
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                    </Box>
-                  ) : (
-                    <Button
-                      size="small"
-                      onClick={() => setReplyingTo(post.id)}
-                    >
-                      Reply
-                    </Button>
-                  )}
-                </Box>
-              </Paper>
-            </React.Fragment>
-          ))}
-        </List>
+                    )}
+                  </Box>
+                </Paper>
+              </React.Fragment>
+            ))}
+          </List>
+        </Box>
+       
       </Box>
     </>
   );

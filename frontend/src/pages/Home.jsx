@@ -13,11 +13,14 @@ import {
   Grid,
   Container,
   Button,
+  CssBaseline,
 } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/axiosConfig';
 import NavBar from '../components/layout/NavBar';
+import FloatingImages from './FloatingImages';
+import Footer from './Footer';
 
 export default function Home() {
   const { user } = useAuth();
@@ -175,193 +178,361 @@ export default function Home() {
 
   return (
     <>
-      <NavBar />
-      <Container maxWidth="lg" sx={{ mt: 4 }}>
-        <Typography variant="h4" gutterBottom>
-          Welcome, {user?.username}!
-        </Typography>
+      <CssBaseline />
+      <Box
+        sx={{
+          backgroundImage: 'url(/homepage.jpeg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <NavBar />
+        <Container maxWidth="lg" sx={{ mt: 4, flex: 1 }}>
+          <Typography 
+            variant="h4" 
+            gutterBottom 
+            sx={{ 
+              color: 'white', 
+              fontWeight: 'bold',
+              textShadow: '2px 2px 4px rgba(0,0,0,0.7)',
+              mb: 3
+            }}
+          >
+            Welcome, {user?.username}!
+          </Typography>
 
-        {/* Smart Reminders */}
-        {reminders.length > 0 && (
-          <Paper sx={{ p: 3, mb: 4, bgcolor: '#f9f9f9' }}>
-            <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
-              🔔 Smart Reminders
-            </Typography>
-            <Box>
-              {reminders.map((r, i) => {
-                // Map reminder types to Material-UI Alert severity
-                const severityMap = {
-                  urgent: 'error',
-                  overdue: 'error',
-                  behind: 'warning',
-                  warning: 'info',
-                  success: 'success',
-                };
-                const severity = severityMap[r.type] || 'info';
-                
-                return (
-                  <Alert 
-                    key={i} 
-                    severity={severity} 
-                    sx={{ mb: 1.5 }}
-                    action={
-                      <Button 
-                        color="inherit" 
-                        size="small"
-                        onClick={() => navigate(`/groups/${r.groupId}`)}
-                      >
-                        View
-                      </Button>
-                    }
-                  >
-                    {r.message}
-                  </Alert>
-                );
-              })}
-            </Box>
-          </Paper>
-        )}
-
-        <Grid container spacing={4}>
-          {/* Left: Groups */}
-          <Grid item xs={12} md={4}>
-            <Paper sx={{ p: 2, height: '100%' }}>
-              <Typography variant="h6" gutterBottom>
-                Your Reading Groups
+          {/* Smart Reminders */}
+          {reminders.length > 0 && (
+            <Paper 
+              sx={{ 
+                p: 3, 
+                mb: 4, 
+                bgcolor: 'rgba(255, 255, 240, 0.9)', // Cream white transparent
+                color: 'black', // Black text
+                maxHeight: '200px', // Make it scrollable
+                overflowY: 'auto',
+                backdropFilter: 'blur(10px)',
+              }}
+            >
+              <Typography 
+                variant="h6" 
+                gutterBottom 
+                sx={{ 
+                  display: 'flex', 
+                  alignItems: 'center',
+                  color: 'black',
+                  fontWeight: 'bold'
+                }}
+              >
+                🔔 Smart Reminders
               </Typography>
-              {groups.length === 0 ? (
-                <Typography>No groups yet. Join or create one!</Typography>
-              ) : (
-                <List>
-                  {groups.map((group) => {
-                    // Calculate days remaining
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    const endDate = new Date(group.end_date);
-                    endDate.setHours(0, 0, 0, 0);
-                    const daysRemaining = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
-                    
-                    let deadlineText = '';
-                    if (daysRemaining < 0) {
-                      deadlineText = `Overdue by ${Math.abs(daysRemaining)} day(s)`;
-                    } else if (daysRemaining === 0) {
-                      deadlineText = 'Due today!';
-                    } else if (daysRemaining <= 3) {
-                      deadlineText = `${daysRemaining} day(s) left`;
-                    } else {
-                      deadlineText = `Ends ${group.end_date}`;
-                    }
-                    
-                    return (
-                      <React.Fragment key={group.id}>
-                        <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-                          <ListItemText
-                            primary={group.name}
-                            secondary={
-                              <>
-                                {group.book_title}
-                                <br />
-                                👥 {group.member_count || 1} member{(group.member_count || 1) !== 1 ? 's' : ''} • 
-                                {daysRemaining < 0 ? ' 🔴 ' : daysRemaining <= 3 ? ' ⚠️ ' : ' 📅 '}
-                                {deadlineText}
-                              </>
-                            }
-                          />
-                          <Button
-                            variant="outlined"
-                            size="small"
-                            sx={{ mt: 1 }}
-                            onClick={() => navigate(`/groups/${group.id}`)}
-                          >
-                            View Group
-                          </Button>
-                        </ListItem>
-                        <Divider />
-                      </React.Fragment>
-                    );
-                  })}
-                </List>
-              )}
-            </Paper>
-          </Grid>
-
-          {/* Right: Progress + Search Button at BOTTOM */}
-          <Grid item xs={12} md={8}>
-            <Paper sx={{ p: 3 }}>
-              <Typography variant="h6" gutterBottom>
-                Reading Progress
-              </Typography>
-              {groups.length === 0 ? (
-                <Typography>Start a group to track your progress!</Typography>
-              ) : (
-                groups.map((group) => {
-                  const today = new Date();
-                  today.setHours(0, 0, 0, 0); // Reset to midnight for accurate day comparison
-                  
-                  const startDate = new Date(group.start_date);
-                  startDate.setHours(0, 0, 0, 0);
-                  
-                  const endDate = new Date(group.end_date);
-                  endDate.setHours(0, 0, 0, 0);
-                  
-                  const totalDays = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24));
-                  const elapsedDays = (today - startDate) / (1000 * 60 * 60 * 24);
-                  
-                  let scheduleProgress;
-                  let scheduleText;
-                  
-                  if (elapsedDays < 0) {
-                    // Group hasn't started yet
-                    scheduleProgress = 0;
-                    scheduleText = "Not started";
-                  } else if (elapsedDays > totalDays) {
-                    // Past deadline
-                    scheduleProgress = 100;
-                    scheduleText = "Overdue";
-                  } else {
-                    // In progress
-                    scheduleProgress = Math.round((elapsedDays / totalDays) * 100);
-                    scheduleText = `${scheduleProgress}%`;
-                  }
-                  
-                  // Get actual reading progress
-                  const progress = readingProgress[group.id] || { currentPage: 1, totalPages: 100, percentage: 0 };
+              <Box>
+                {reminders.map((r, i) => {
+                  // Map reminder types to Material-UI Alert severity
+                  const severityMap = {
+                    urgent: 'error',
+                    overdue: 'error',
+                    behind: 'warning',
+                    warning: 'info',
+                    success: 'success',
+                  };
+                  const severity = severityMap[r.type] || 'info';
                   
                   return (
-                    <Box key={group.id} sx={{ mb: 3 }}>
-                      <Typography variant="subtitle1" component={Link} to={`/groups/${group.id}/discussion`}>
-                        {group.name}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {progress.percentage}% of book completed (Page {progress.currentPage} of {progress.totalPages})
-                      </Typography>
-                      <LinearProgress
-                        variant="determinate"
-                        value={progress.percentage}
-                        sx={{ mt: 1, mb: 1 }}
-                        color={progress.percentage >= scheduleProgress ? 'success' : 'warning'}
-                      />
-                      <Typography variant="body2" color="text.secondary">
-                        Schedule: {scheduleText} • Target: Finish by {group.end_date}
-                      </Typography>
-                    </Box>
+                    <Alert 
+                      key={i} 
+                      severity={severity} 
+                      sx={{ 
+                        mb: 1.5,
+                        color: 'black',
+                        '& .MuiAlert-message': {
+                          color: 'black',
+                        },
+                        '& .MuiAlert-action': {
+                          color: 'black',
+                        },
+                      }}
+                      action={
+                        <Button 
+                          color="inherit" 
+                          size="small"
+                          onClick={() => navigate(`/groups/${r.groupId}`)}
+                        >
+                          View
+                        </Button>
+                      }
+                    >
+                      {r.message}
+                    </Alert>
                   );
-                })
-              )}
-
-              {/* ✅ BUTTON MOVED TO BOTTOM */}
-              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-                <Button
-                  variant="contained"
-                  onClick={() => navigate('/books')}
-                >
-                  Search Books
-                </Button>
+                })}
               </Box>
             </Paper>
+          )}
+
+          <Grid container spacing={4}>
+            {/* Left: Groups */}
+            <Grid item xs={12} md={4}>
+              <Paper 
+                sx={{ 
+                  p: 2, 
+                  height: '100%',
+                  bgcolor: 'rgba(128, 128, 128, 0.3)', // Grey transparent
+                  color: 'white', // White text
+                  maxHeight: '400px', // Make it scrollable
+                  overflowY: 'auto',
+                  backdropFilter: 'blur(10px)',
+                }}
+              >
+                <Typography 
+                  variant="h6" 
+                  gutterBottom 
+                  sx={{ 
+                    color: 'white',
+                    fontWeight: 'bold'
+                  }}
+                >
+                  Your Reading Groups
+                </Typography>
+                {groups.length === 0 ? (
+                  <Typography sx={{ color: 'rgba(255,255,255,0.8)' }}>No groups yet. Join or create one!</Typography>
+                ) : (
+                  <List>
+                    {groups.map((group) => {
+                      // Calculate days remaining
+                      const today = new Date();
+                      today.setHours(0, 0, 0, 0);
+                      const endDate = new Date(group.end_date);
+                      endDate.setHours(0, 0, 0, 0);
+                      const daysRemaining = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+                      
+                      let deadlineText = '';
+                      if (daysRemaining < 0) {
+                        deadlineText = `Overdue by ${Math.abs(daysRemaining)} day(s)`;
+                      } else if (daysRemaining === 0) {
+                        deadlineText = 'Due today!';
+                      } else if (daysRemaining <= 3) {
+                        deadlineText = `${daysRemaining} day(s) left`;
+                      } else {
+                        deadlineText = `Ends ${group.end_date}`;
+                      }
+                      
+                      return (
+                        <React.Fragment key={group.id}>
+                          <ListItem 
+                            sx={{ 
+                              flexDirection: 'column', 
+                              alignItems: 'flex-start',
+                              borderBottom: '1px solid rgba(255,255,255,0.1)',
+                              pb: 2,
+                              mb: 2,
+                            }}
+                          >
+                            <ListItemText
+                              primary={group.name}
+                              secondary={
+                                <>
+                                  {group.book_title}
+                                  <br />
+                                  👥 {group.member_count || 1} member{(group.member_count || 1) !== 1 ? 's' : ''} • 
+                                  {daysRemaining < 0 ? ' 🔴 ' : daysRemaining <= 3 ? ' ⚠️ ' : ' 📅 '}
+                                  {deadlineText}
+                                </>
+                              }
+                              primaryTypographyProps={{ 
+                                sx: { 
+                                  color: 'white',
+                                  fontWeight: 'bold'
+                                } 
+                              }}
+                              secondaryTypographyProps={{ 
+                                sx: { 
+                                  color: 'rgba(255,255,255,0.7)',
+                                  fontSize: '0.875rem'
+                                } 
+                              }}
+                            />
+                            <Button
+                              variant="outlined"
+                              size="small"
+                              sx={{ 
+                                mt: 1,
+                                borderColor: 'white',
+                                color: 'white',
+                                '&:hover': {
+                                  backgroundColor: 'white',
+                                  color: 'black',
+                                }
+                              }}
+                              onClick={() => navigate(`/groups/${group.id}`)}
+                            >
+                              View Group
+                            </Button>
+                          </ListItem>
+                        </React.Fragment>
+                      );
+                    })}
+                  </List>
+                )}
+              </Paper>
+            </Grid>
+
+            {/* Right: Progress + Search Button at BOTTOM */}
+            <Grid item xs={12} md={8}>
+              <Paper 
+                sx={{ 
+                  p: 3,
+                  bgcolor: 'rgba(128, 128, 128, 0.3)', // Grey transparent
+                  color: 'white', // White text
+                  maxHeight: '400px', // Make it scrollable
+                  overflowY: 'auto',
+                  backdropFilter: 'blur(10px)',
+                }}
+              >
+                <Typography 
+                  variant="h6" 
+                  gutterBottom 
+                  sx={{ 
+                    color: 'white',
+                    fontWeight: 'bold'
+                  }}
+                >
+                  Reading Progress
+                </Typography>
+                {groups.length === 0 ? (
+                  <Typography sx={{ color: 'rgba(255,255,255,0.8)' }}>Start a group to track your progress!</Typography>
+                ) : (
+                  groups.map((group) => {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0); // Reset to midnight for accurate day comparison
+                    
+                    const startDate = new Date(group.start_date);
+                    startDate.setHours(0, 0, 0, 0);
+                    
+                    const endDate = new Date(group.end_date);
+                    endDate.setHours(0, 0, 0, 0);
+                    
+                    const totalDays = Math.max(1, (endDate - startDate) / (1000 * 60 * 60 * 24));
+                    const elapsedDays = (today - startDate) / (1000 * 60 * 60 * 24);
+                    
+                    let scheduleProgress;
+                    let scheduleText;
+                    
+                    if (elapsedDays < 0) {
+                      // Group hasn't started yet
+                      scheduleProgress = 0;
+                      scheduleText = "Not started";
+                    } else if (elapsedDays > totalDays) {
+                      // Past deadline
+                      scheduleProgress = 100;
+                      scheduleText = "Overdue";
+                    } else {
+                      // In progress
+                      scheduleProgress = Math.round((elapsedDays / totalDays) * 100);
+                      scheduleText = `${scheduleProgress}%`;
+                    }
+                    
+                    // Get actual reading progress
+                    const progress = readingProgress[group.id] || { currentPage: 1, totalPages: 100, percentage: 0 };
+                    
+                    return (
+                      <Box key={group.id} sx={{ mb: 3 }}>
+                        <Typography 
+                          variant="subtitle1" 
+                          component={Link} 
+                          to={`/groups/${group.id}/discussion`}
+                          sx={{ 
+                            color: 'white',
+                            fontWeight: 'bold',
+                            textDecoration: 'none',
+                            '&:hover': {
+                              textDecoration: 'underline',
+                            }
+                          }}
+                        >
+                          {group.name}
+                        </Typography>
+                        <Typography 
+                          variant="body2" 
+                          color="text.secondary"
+                          sx={{ 
+                            color: 'rgba(255,255,255,0.8)',
+                            mb: 1
+                          }}
+                        >
+                          {progress.percentage}% of book completed (Page {progress.currentPage} of {progress.totalPages})
+                        </Typography>
+                        <LinearProgress
+                          variant="determinate"
+                          value={progress.percentage}
+                          sx={{ 
+                            mt: 1, 
+                            mb: 1,
+                            height: 8,
+                            borderRadius: 4,
+                            '& .MuiLinearProgress-bar': {
+                              backgroundColor: progress.percentage >= scheduleProgress ? '#4caf50' : '#ff9800',
+                            },
+                          }}
+                        />
+                        <Typography 
+                          variant="body2" 
+                          color="text.secondary"
+                          sx={{ 
+                            color: 'rgba(255,255,255,0.6)',
+                            fontSize: '0.75rem'
+                          }}
+                        >
+                          Schedule: {scheduleText} • Target: Finish by {group.end_date}
+                        </Typography>
+                      </Box>
+                    );
+                  })
+                )}
+
+                {/* ✅ BUTTON MOVED TO BOTTOM */}
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+                  <Button
+                    variant="contained"
+                    onClick={() => navigate('/books')}
+                    sx={{
+                      backgroundColor: 'white',
+                      color: 'black',
+                      fontWeight: 'bold',
+                      px: 3,
+                      py: 1.5,
+                      '&:hover': {
+                        backgroundColor: '#f5f5f5',
+                      }
+                    }}
+                  >
+                    Search Books
+                  </Button>
+                </Box>
+              </Paper>
+            </Grid>
           </Grid>
-        </Grid>
-      </Container>
+        </Container>
+
+        {/* Footer */}
+        <Box
+          sx={{
+            bgcolor: 'rgba(0, 0, 0, 0.8)',
+            color: 'white',
+            py: 2,
+            px: 3,
+            textAlign: 'center',
+            mt: 'auto',
+          }}
+        >
+          <FloatingImages />
+          <Footer/>
+        </Box>
+      </Box>
     </>
   );
 }

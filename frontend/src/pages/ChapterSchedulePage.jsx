@@ -19,6 +19,7 @@ import {
   DialogActions,
   Chip,
   Grid,
+  CssBaseline,
 } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -208,158 +209,317 @@ export default function ChapterSchedulePage() {
 
   return (
     <>
-      <NavBar />
-      <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Box>
-            <Typography variant="h4" gutterBottom>
-              My Chapter Schedule
-            </Typography>
-            {groupInfo && (
-              <Typography variant="subtitle1" color="text.secondary">
-                {groupInfo.book_title}
-              </Typography>
-            )}
-          </Box>
-          <Box>
-            <Button
-              variant="outlined"
-              onClick={() => navigate(`/groups/${groupId}`)}
-              sx={{ mr: 2 }}
-            >
-              Back to Group
-            </Button>
-            {!editMode ? (
-              <Button
-                variant="contained"
-                startIcon={<EditIcon />}
-                onClick={() => setEditMode(true)}
+      <CssBaseline />
+      <Box
+        sx={{
+          backgroundImage: 'url(/homepage.jpeg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <NavBar />
+        <Container maxWidth="lg" sx={{ mt: 4, mb: 4, flex: 1 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Box>
+              <Typography 
+                variant="h4" 
+                gutterBottom
+                sx={{ 
+                  color: 'white',
+                  fontWeight: 'bold',
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.7)',
+                }}
               >
-                Edit Schedule
-              </Button>
-            ) : (
-              <>
-                <Button
-                  variant="outlined"
-                  onClick={() => setEditMode(false)}
-                  sx={{ mr: 1 }}
+                My Chapter Schedule
+              </Typography>
+              {groupInfo && (
+                <Typography 
+                  variant="subtitle1" 
+                  color="rgba(255,255,255,0.8)"
+                  sx={{ 
+                    fontWeight: 'normal',
+                    textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
+                  }}
                 >
-                  Cancel
-                </Button>
+                  {groupInfo.book_title}
+                </Typography>
+              )}
+            </Box>
+            <Box>
+              <Button
+                variant="outlined"
+                onClick={() => navigate(`/groups/${groupId}`)}
+                sx={{ 
+                  mr: 2,
+                  borderColor: 'white',
+                  color: 'white',
+                  fontWeight: 'bold',
+                  '&:hover': {
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                  }
+                }}
+              >
+                Back to Group
+              </Button>
+              {!editMode ? (
                 <Button
                   variant="contained"
-                  startIcon={<SaveIcon />}
-                  onClick={handleSaveSchedules}
-                  color="primary"
+                  startIcon={<EditIcon />}
+                  onClick={() => setEditMode(true)}
+                  sx={{ 
+                    backgroundColor: 'white',
+                    color: 'black',
+                    fontWeight: 'bold',
+                    '&:hover': {
+                      backgroundColor: '#f5f5f5',
+                    }
+                  }}
                 >
-                  Save Changes
+                  Edit Schedule
                 </Button>
-              </>
-            )}
-          </Box>
-        </Box>
-
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>
-            {error}
-          </Alert>
-        )}
-
-        {success && (
-          <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSuccess('')}>
-            {success}
-          </Alert>
-        )}
-
-        {groupInfo && (
-          <Paper sx={{ p: 2, mb: 3, bgcolor: '#f5f5f5' }}>
-            <Typography variant="body1">
-              <strong>Group Schedule:</strong> {groupInfo.start_date} to {groupInfo.end_date}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              Set your personal completion dates for each chapter within the group's schedule.
-            </Typography>
-          </Paper>
-        )}
-
-        <Paper>
-          <List>
-            {chapters.map((chapter, index) => {
-              const schedule = schedules[chapter.id] || {};
-              const statusColor = getStatusColor(chapter);
-              const statusText = getStatusText(chapter);
-
-              return (
-                <React.Fragment key={chapter.id}>
-                  <ListItem
-                    sx={{
-                      flexDirection: { xs: 'column', sm: 'row' },
-                      alignItems: { xs: 'flex-start', sm: 'center' },
-                      py: 2,
-                      bgcolor: schedule.completed ? '#f0f9f0' : 'transparent',
+              ) : (
+                <>
+                  <Button
+                    variant="outlined"
+                    onClick={() => setEditMode(false)}
+                    sx={{ 
+                      mr: 1,
+                      borderColor: 'white',
+                      color: 'white',
+                      fontWeight: 'bold',
+                      '&:hover': {
+                        backgroundColor: 'rgba(255,255,255,0.1)',
+                      }
                     }}
                   >
-                    <Box sx={{ display: 'flex', alignItems: 'center', flex: 1, mb: { xs: 1, sm: 0 } }}>
-                      <Checkbox
-                        checked={schedule.completed || false}
-                        onChange={() => handleToggleComplete(chapter.id)}
-                        disabled={!schedule.id || editMode}
-                        icon={<CheckCircleIcon sx={{ color: '#ccc' }} />}
-                        checkedIcon={<CheckCircleIcon sx={{ color: '#4caf50' }} />}
-                      />
-                      <ListItemText
-                        primary={
-                          <Typography
-                            variant="subtitle1"
-                            sx={{
-                              textDecoration: schedule.completed ? 'line-through' : 'none',
-                              fontWeight: 'bold',
-                            }}
-                          >
-                            Chapter {chapter.chapter_number}: {chapter.title}
-                          </Typography>
-                        }
-                        secondary={
-                          <Chip
-                            label={statusText}
-                            color={statusColor}
-                            size="small"
-                            sx={{ mt: 0.5 }}
-                          />
-                        }
-                      />
-                    </Box>
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="contained"
+                    startIcon={<SaveIcon />}
+                    onClick={handleSaveSchedules}
+                    sx={{ 
+                      backgroundColor: 'white',
+                      color: 'black',
+                      fontWeight: 'bold',
+                      '&:hover': {
+                        backgroundColor: '#f5f5f5',
+                      }
+                    }}
+                  >
+                    Save Changes
+                  </Button>
+                </>
+              )}
+            </Box>
+          </Box>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <TextField
-                        type="date"
-                        label="Target Completion Date"
-                        value={schedule.target_completion_date || ''}
-                        onChange={(e) => handleDateChange(chapter.id, e.target.value)}
-                        disabled={!editMode}
-                        InputLabelProps={{ shrink: true }}
-                        inputProps={{
-                          min: groupInfo?.start_date,
-                          max: groupInfo?.end_date,
-                        }}
-                        size="small"
-                        sx={{ minWidth: 200 }}
-                      />
-                    </Box>
-                  </ListItem>
-                  {index < chapters.length - 1 && <Box sx={{ borderBottom: '1px solid #e0e0e0', mx: 2 }} />}
-                </React.Fragment>
-              );
-            })}
-          </List>
-        </Paper>
+          {error && (
+            <Alert 
+              severity="error" 
+              sx={{ 
+                mb: 2,
+                bgcolor: 'rgba(0, 0, 0, 0.7)',
+                color: 'white',
+                border: '1px solid rgba(255,0,0,0.3)',
+              }}
+              onClose={() => setError('')}
+            >
+              {error}
+            </Alert>
+          )}
 
-        {editMode && (
-          <Alert severity="info" sx={{ mt: 3 }}>
-            💡 Tip: Set realistic deadlines for each chapter. You can always adjust them later!
-          </Alert>
-        )}
-      </Container>
+          {success && (
+            <Alert 
+              severity="success" 
+              sx={{ 
+                mb: 2,
+                bgcolor: 'rgba(0, 0, 0, 0.7)',
+                color: 'white',
+                border: '1px solid rgba(0,255,0,0.3)',
+              }}
+              onClose={() => setSuccess('')}
+            >
+              {success}
+            </Alert>
+          )}
+
+          {groupInfo && (
+            <Paper 
+              sx={{ 
+                p: 2, 
+                mb: 3, 
+                bgcolor: 'rgba(128, 128, 128, 0.3)', // Grey transparent
+                color: 'white', // White text
+                backdropFilter: 'blur(10px)',
+                borderRadius: 2,
+              }}
+            >
+              <Typography 
+                variant="body1" 
+                sx={{ 
+                  color: 'rgba(255,255,255,0.9)',
+                  fontWeight: 'bold'
+                }}
+              >
+                <strong>Group Schedule:</strong> {groupInfo.start_date} to {groupInfo.end_date}
+              </Typography>
+              <Typography 
+                variant="body2" 
+                color="rgba(255,255,255,0.7)"
+                sx={{ mt: 1 }}
+              >
+                Set your personal completion dates for each chapter within the group's schedule.
+              </Typography>
+            </Paper>
+          )}
+
+          <Paper 
+            sx={{ 
+              p: 2, 
+              mb: 3,
+              bgcolor: 'rgba(128, 128, 128, 0.3)', // Grey transparent
+              color: 'white', // White text
+              backdropFilter: 'blur(10px)',
+              borderRadius: 2,
+            }}
+          >
+            <List>
+              {chapters.map((chapter, index) => {
+                const schedule = schedules[chapter.id] || {};
+                const statusColor = getStatusColor(chapter);
+                const statusText = getStatusText(chapter);
+
+                return (
+                  <React.Fragment key={chapter.id}>
+                    <ListItem
+                      sx={{
+                        flexDirection: { xs: 'column', sm: 'row' },
+                        alignItems: { xs: 'flex-start', sm: 'center' },
+                        py: 2,
+                        bgcolor: schedule.completed ? 'rgba(76, 175, 80, 0.1)' : 'transparent',
+                        borderBottom: index < chapters.length - 1 ? '1px solid rgba(255,255,255,0.1)' : 'none',
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', flex: 1, mb: { xs: 1, sm: 0 } }}>
+                        <Checkbox
+                          checked={schedule.completed || false}
+                          onChange={() => handleToggleComplete(chapter.id)}
+                          disabled={!schedule.id || editMode}
+                          icon={<CheckCircleIcon sx={{ color: 'rgba(255,255,255,0.3)' }} />}
+                          checkedIcon={<CheckCircleIcon sx={{ color: '#4caf50' }} />}
+                        />
+                        <ListItemText
+                          primary={
+                            <Typography
+                              variant="subtitle1"
+                              sx={{
+                                textDecoration: schedule.completed ? 'line-through' : 'none',
+                                fontWeight: 'bold',
+                                color: 'white',
+                              }}
+                            >
+                              Chapter {chapter.chapter_number}: {chapter.title}
+                            </Typography>
+                          }
+                          secondary={
+                            <Chip
+                              label={statusText}
+                              color={statusColor}
+                              size="small"
+                              sx={{ 
+                                mt: 0.5,
+                                color: 'white',
+                                '&.MuiChip-colorSuccess': {
+                                  backgroundColor: 'rgba(76, 175, 80, 0.3)',
+                                },
+                                '&.MuiChip-colorWarning': {
+                                  backgroundColor: 'rgba(255, 152, 0, 0.3)',
+                                },
+                                '&.MuiChip-colorError': {
+                                  backgroundColor: 'rgba(244, 67, 54, 0.3)',
+                                },
+                                '&.MuiChip-colorInfo': {
+                                  backgroundColor: 'rgba(33, 150, 243, 0.3)',
+                                },
+                              }}
+                            />
+                          }
+                        />
+                      </Box>
+
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <TextField
+                          type="date"
+                          label="Target Completion Date"
+                          value={schedule.target_completion_date || ''}
+                          onChange={(e) => handleDateChange(chapter.id, e.target.value)}
+                          disabled={!editMode}
+                          InputLabelProps={{ 
+                            shrink: true,
+                            sx: {
+                              color: 'rgba(255,255,255,0.7)',
+                              '&.Mui-focused': {
+                                color: 'white',
+                              },
+                            }
+                          }}
+                          inputProps={{
+                            min: groupInfo?.start_date,
+                            max: groupInfo?.end_date,
+                            style: {
+                              color: 'white',
+                            }
+                          }}
+                          size="small"
+                          sx={{ 
+                            minWidth: 200,
+                            '& .MuiOutlinedInput-root': {
+                              '& fieldset': {
+                                borderColor: 'rgba(255,255,255,0.3)',
+                              },
+                              '&:hover fieldset': {
+                                borderColor: 'white',
+                              },
+                              '&.Mui-focused fieldset': {
+                                borderColor: 'white',
+                              },
+                            },
+                            '& .MuiInputBase-input': {
+                              color: 'white',
+                            },
+                            bgcolor: 'rgba(255, 255, 255, 0.1)',
+                            borderRadius: 1,
+                          }}
+                        />
+                      </Box>
+                    </ListItem>
+                  </React.Fragment>
+                );
+              })}
+            </List>
+          </Paper>
+
+          {editMode && (
+            <Alert 
+              severity="info" 
+              sx={{ 
+                mt: 3,
+                bgcolor: 'rgba(0, 0, 0, 0.7)',
+                color: 'white',
+                border: '1px solid rgba(33, 150, 243, 0.3)',
+              }}
+            >
+              💡 Tip: Set realistic deadlines for each chapter. You can always adjust them later!
+            </Alert>
+          )}
+        </Container>
+        
+      </Box>
     </>
   );
 }

@@ -14,6 +14,7 @@ import DiscussionForum from './pages/DiscussionForum.jsx';
 import GroupPage from './pages/GroupPage.jsx';
 import ReadingPage from './pages/ReadingPage.jsx';
 import ChapterSchedulePage from './pages/ChapterSchedulePage.jsx';
+import Footer from './pages/Footer.jsx';
 
 // ✅ Define the theme
 const theme = createTheme({

@@ -14,6 +14,7 @@ import {
   DialogContent,
   DialogActions,
   Alert,
+  CssBaseline,
 } from '@mui/material';
 import {
   ArrowBack as ArrowBackIcon,
@@ -24,6 +25,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axiosConfig';
 import NavBar from '../components/layout/NavBar';
+import Footer from '../pages/Footer';
 
 export default function ReadingPage() {
   const { groupId } = useParams();
@@ -40,6 +42,7 @@ export default function ReadingPage() {
   const [canGoNext, setCanGoNext] = useState(true);
   const [lastPageTime, setLastPageTime] = useState(null);
   const [isNavigating, setIsNavigating] = useState(false); // Prevent double-click navigation
+  const [timeLeft, setTimeLeft] = useState(0); // Timer countdown
 
   // Dummy PDF content - pages as text
   const dummyPages = Array.from({ length: 100 }, (_, i) => ({
@@ -92,6 +95,7 @@ export default function ReadingPage() {
               // Timer should still be active
               setLastPageTime(lastReadTime);
               setCanGoNext(false);
+              setTimeLeft(Math.ceil((requiredWaitMs - elapsed) / 1000));
             } else {
               // Timer already expired
               setCanGoNext(true);
@@ -120,19 +124,38 @@ export default function ReadingPage() {
 
   // Timer for page navigation restriction
   useEffect(() => {
+    let timer = null;
+    
     if (lastPageTime) {
       const requiredWaitMs = selectedSpeed * 60 * 1000;
       const elapsed = Date.now() - lastPageTime;
       
       if (elapsed < requiredWaitMs) {
         setCanGoNext(false);
-        const timer = setTimeout(() => {
-          setCanGoNext(true);
-        }, requiredWaitMs - elapsed);
+        const remainingMs = requiredWaitMs - elapsed;
+        setTimeLeft(Math.ceil(remainingMs / 1000));
         
-        return () => clearTimeout(timer);
+        timer = setInterval(() => {
+          const newElapsed = Date.now() - lastPageTime;
+          const newRemainingMs = requiredWaitMs - newElapsed;
+          
+          if (newRemainingMs <= 0) {
+            setCanGoNext(true);
+            setTimeLeft(0);
+            clearInterval(timer);
+          } else {
+            setTimeLeft(Math.ceil(newRemainingMs / 1000));
+          }
+        }, 1000);
+      } else {
+        setCanGoNext(true);
+        setTimeLeft(0);
       }
     }
+    
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [lastPageTime, selectedSpeed]);
 
   const handleSpeedSubmit = async () => {
@@ -202,10 +225,12 @@ export default function ReadingPage() {
           if (elapsed < requiredWaitMs) {
             // Timer still active, disable next button
             setCanGoNext(false);
+            setTimeLeft(Math.ceil((requiredWaitMs - elapsed) / 1000));
             console.log('Returned to max page, timer still active. Remaining:', Math.ceil((requiredWaitMs - elapsed) / 1000), 'seconds');
           } else {
             // Timer expired
             setCanGoNext(true);
+            setTimeLeft(0);
             console.log('Returned to max page, timer expired');
           }
         }
@@ -251,135 +276,181 @@ export default function ReadingPage() {
 
   return (
     <>
-      <NavBar />
-      <Container maxWidth="md" sx={{ mt: 2, mb: 4 }}>
-        {/* Speed Selection Dialog */}
-        <Dialog
-          open={showSpeedSelection}
-          onClose={() => {}}
-          disableEscapeKeyDown
-          maxWidth="sm"
-          fullWidth
-        >
-          <DialogTitle>Choose Your Reading Speed</DialogTitle>
-          <DialogContent>
-            <Typography variant="body2" color="text.secondary" paragraph>
-              Select your preferred reading pace. This setting will be permanent for this book.
-              You can take longer than the selected time, but not less.
-            </Typography>
-            <RadioGroup
-              value={selectedSpeed}
-              onChange={(e) => setSelectedSpeed(parseInt(e.target.value))}
-            >
-              <FormControlLabel value={1} control={<Radio />} label="1 page per 1 minute (Fast)" />
-              <FormControlLabel value={2} control={<Radio />} label="1 page per 2 minutes (Normal)" />
-              <FormControlLabel value={3} control={<Radio />} label="1 page per 3 minutes (Relaxed)" />
-              <FormControlLabel value={4} control={<Radio />} label="1 page per 4 minutes (Slow)" />
-              <FormControlLabel value={5} control={<Radio />} label="1 page per 5 minutes (Very Slow)" />
-            </RadioGroup>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleSpeedSubmit} variant="contained">
-              Start Reading
-            </Button>
-          </DialogActions>
-        </Dialog>
-
-        {/* Reading Interface */}
-        {!showSpeedSelection && (
-          <Box>
-            {/* Header Controls */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, alignItems: 'center' }}>
-              <Button
-                variant="outlined"
-                startIcon={<CloseIcon />}
-                onClick={handleCloseBook}
+      <CssBaseline />
+      <Box
+        sx={{
+          backgroundImage: 'url(/homepage.jpeg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <NavBar />
+        <Container maxWidth="md" sx={{ mt: 2, mb: 4, flex: 1 }}>
+          {/* Speed Selection Dialog */}
+          <Dialog
+            open={showSpeedSelection}
+            onClose={() => {}}
+            disableEscapeKeyDown
+            maxWidth="sm"
+            fullWidth
+          >
+            <DialogTitle>Choose Your Reading Speed</DialogTitle>
+            <DialogContent>
+              <Typography variant="body2" color="text.secondary" paragraph>
+                Select your preferred reading pace. This setting will be permanent for this book.
+                You can take longer than the selected time, but not less.
+              </Typography>
+              <RadioGroup
+                value={selectedSpeed}
+                onChange={(e) => setSelectedSpeed(parseInt(e.target.value))}
               >
-                Close Book
+                <FormControlLabel value={1} control={<Radio />} label="1 page per 1 minute (Fast)" />
+                <FormControlLabel value={2} control={<Radio />} label="1 page per 2 minutes (Normal)" />
+                <FormControlLabel value={3} control={<Radio />} label="1 page per 3 minutes (Relaxed)" />
+                <FormControlLabel value={4} control={<Radio />} label="1 page per 4 minutes (Slow)" />
+                <FormControlLabel value={5} control={<Radio />} label="1 page per 5 minutes (Very Slow)" />
+              </RadioGroup>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleSpeedSubmit} variant="contained">
+                Start Reading
               </Button>
-              <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="h6">
-                  Page {currentPage} of {totalPages}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Progress: Page {maxPageReached} • Speed: {selectedSpeed} min/page
-                </Typography>
-              </Box>
-              <Box sx={{ width: '120px' }} /> {/* Spacer for alignment */}
-            </Box>
+            </DialogActions>
+          </Dialog>
 
-            {/* Page Display */}
-            <Paper
-              elevation={3}
-              sx={{
-                p: 4,
-                minHeight: '600px',
-                maxHeight: '600px',
-                overflow: 'auto',
-                bgcolor: '#fffef7',
-                position: 'relative',
-              }}
-            >
-              <Typography
-                variant="body1"
+          {/* Reading Interface */}
+          {!showSpeedSelection && (
+            <Box>
+              {/* Header Controls */}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, alignItems: 'center' }}>
+                <Button
+                  variant="outlined"
+                  startIcon={<CloseIcon />}
+                  onClick={handleCloseBook}
+                  sx={{ color: 'white', borderColor: 'white', '&:hover': { backgroundColor: 'rgba(255,255,255,0.1)' } }}
+                >
+                  Close Book
+                </Button>
+                <Box sx={{ textAlign: 'center' }}>
+                  <Typography variant="h6" sx={{ color: 'white', fontWeight: 'bold' }}>
+                    Page {currentPage} of {totalPages}
+                  </Typography>
+                  <Typography variant="caption" color="rgba(255,255,255,0.8)">
+                    Progress: Page {maxPageReached} • Speed: {selectedSpeed} min/page
+                  </Typography>
+                </Box>
+                <Box sx={{ width: '120px' }} /> {/* Spacer for alignment */}
+              </Box>
+
+              {/* Timer Display */}
+              {timeLeft > 0 && (
+                <Box sx={{ textAlign: 'center', mb: 2 }}>
+                  <Typography 
+                    variant="h6" 
+                    sx={{ 
+                      color: 'white', 
+                      fontWeight: 'bold',
+                      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                      padding: '10px 20px',
+                      borderRadius: '8px',
+                      display: 'inline-block'
+                    }}
+                  >
+                    ⏰ Wait: {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
+                  </Typography>
+                </Box>
+              )}
+
+              {/* Page Display */}
+              <Paper
+                elevation={3}
                 sx={{
-                  whiteSpace: 'pre-wrap',
-                  fontFamily: 'Georgia, serif',
-                  fontSize: '1.1rem',
-                  lineHeight: 1.8,
+                  p: 4,
+                  minHeight: '600px',
+                  maxHeight: '600px',
+                  overflow: 'auto',
+                  bgcolor: '#fffef7',
+                  position: 'relative',
                 }}
               >
-                {dummyPages[currentPage - 1]?.content}
-              </Typography>
-            </Paper>
-
-            {/* Navigation Controls */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3, alignItems: 'center' }}>
-              <Button
-                variant="contained"
-                startIcon={<ArrowBackIcon />}
-                onClick={handlePrevPage}
-                disabled={currentPage === 1 || isNavigating}
-              >
-                Previous
-              </Button>
-
-              {!canGoNext && currentPage >= maxPageReached && (
-                <Alert severity="info" sx={{ mx: 2 }}>
-                  Wait {selectedSpeed} minute(s) before next page
-                </Alert>
-              )}
-              
-              {currentPage < maxPageReached && (
-                <Alert severity="success" sx={{ mx: 2 }}>
-                  Already read - no timer required
-                </Alert>
-              )}
-
-              <Button
-                variant="contained"
-                endIcon={<ArrowForwardIcon />}
-                onClick={handleNextPage}
-                disabled={currentPage === totalPages || (currentPage >= maxPageReached && !canGoNext) || isNavigating}
-              >
-                Next
-              </Button>
-            </Box>
-
-            {/* Progress Info */}
-            <Box sx={{ mt: 3, textAlign: 'center' }}>
-              <Typography variant="body2" color="text.secondary">
-                {Math.round((maxPageReached / totalPages) * 100)}% Complete
-              </Typography>
-              {currentPage !== maxPageReached && (
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                  (Viewing page {currentPage})
+                <Typography
+                  variant="body1"
+                  sx={{
+                    whiteSpace: 'pre-wrap',
+                    fontFamily: 'Georgia, serif',
+                    fontSize: '1.1rem',
+                    lineHeight: 1.8,
+                  }}
+                >
+                  {dummyPages[currentPage - 1]?.content}
                 </Typography>
-              )}
+              </Paper>
+
+              {/* Navigation Controls */}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3, alignItems: 'center' }}>
+                <Button
+                  variant="contained"
+                  startIcon={<ArrowBackIcon />}
+                  onClick={handlePrevPage}
+                  disabled={currentPage === 1 || isNavigating}
+                  sx={{ 
+                    backgroundColor: 'white',
+                    color: 'black',
+                    fontWeight: 'bold',
+                    '&:hover': { backgroundColor: '#f5f5f5' }
+                  }}
+                >
+                  Previous
+                </Button>
+
+                {!canGoNext && currentPage >= maxPageReached && (
+                  <Alert severity="info" sx={{ mx: 2 }}>
+                    Wait {selectedSpeed} minute(s) before next page
+                  </Alert>
+                )}
+                
+                {currentPage < maxPageReached && (
+                  <Alert severity="success" sx={{ mx: 2 }}>
+                    Already read - no timer required
+                  </Alert>
+                )}
+
+                <Button
+                  variant="contained"
+                  endIcon={<ArrowForwardIcon />}
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages || (currentPage >= maxPageReached && !canGoNext) || isNavigating}
+                  sx={{ 
+                    backgroundColor: 'white',
+                    color: 'black',
+                    fontWeight: 'bold',
+                    '&:hover': { backgroundColor: '#f5f5f5' }
+                  }}
+                >
+                  Next
+                </Button>
+              </Box>
+
+              {/* Progress Info */}
+              <Box sx={{ mt: 3, textAlign: 'center' }}>
+                <Typography variant="body2" color="text.secondary">
+                  {Math.round((maxPageReached / totalPages) * 100)}% Complete
+                </Typography>
+                {currentPage !== maxPageReached && (
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                    (Viewing page {currentPage})
+                  </Typography>
+                )}
+              </Box>
             </Box>
-          </Box>
-        )}
-      </Container>
+          )}
+        </Container>
+        <Footer />
+      </Box>
     </>
   );
 }

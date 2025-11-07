@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
+import FloatingImages from './FloatingImages';
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -243,6 +244,7 @@ export default function LandingPage() {
           color: 'rgba(255, 255, 255, 0.6)',
         }}
       >
+        <FloatingImages />
         <Typography variant="body2">
           © 2025 BookClub. All rights reserved.
         </Typography>
